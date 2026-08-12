@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>auth-api · cliente de prueba</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+
+    <header class="brand">
+      <span class="brand-dot"></span>
+      auth<span class="brand-accent">-api</span>
+      <span class="brand-sub">cliente de prueba</span>
+    </header>
+
+    <ol class="stepper" id="stepper" aria-label="Progreso del flujo">
+      <li data-step="register">1<span>Registro</span></li>
+      <li data-step="register-verify">2<span>Verificar</span></li>
+      <li data-step="login">3<span>Login</span></li>
+      <li data-step="login-verify">4<span>Verificar</span></li>
+      <li data-step="dashboard">5<span>Sesión</span></li>
+    </ol>
+
+    <main class="card">
+
+      <div id="banner" class="banner" hidden></div>
+
+      <!-- 1. Registro -->
+      <section class="view" id="view-register">
+        <h1>Crear cuenta</h1>
+        <p class="subtitle">Correo y contraseña. Después confirmamos tu correo con un código.</p>
+        <form id="form-register">
+          <label for="reg-email">Correo electrónico</label>
+          <input type="email" id="reg-email" required autocomplete="email" />
+
+          <label for="reg-password">Contraseña</label>
+          <div class="password-field">
+            <input type="password" id="reg-password" required minlength="8" autocomplete="new-password" />
+            <button type="button" class="toggle-password" data-target="reg-password" aria-label="Mostrar contraseña"></button>
+          </div>
+          <p class="hint">Mínimo 8 caracteres, con letra y número.</p>
+
+          <label for="reg-confirm">Confirmar contraseña</label>
+          <div class="password-field">
+            <input type="password" id="reg-confirm" required minlength="8" autocomplete="new-password" />
+            <button type="button" class="toggle-password" data-target="reg-confirm" aria-label="Mostrar contraseña"></button>
+          </div>
+
+          <button type="submit">Crear cuenta</button>
+        </form>
+        <p class="switch">¿Ya tienes cuenta? <a href="#" data-goto="login">Inicia sesión</a></p>
+      </section>
+
+      <!-- 2. Verificar registro -->
+      <section class="view" id="view-register-verify">
+        <h1>Verifica tu correo</h1>
+        <p class="subtitle">Enviamos un código de 6 dígitos a <strong id="rv-email">—</strong></p>
+        <p class="dev-hint">Modo desarrollo: el código sale impreso en los logs de <code>docker compose</code>, no llega un correo real.</p>
+        <form id="form-register-verify">
+          <label for="rv-code">Código de verificación</label>
+          <input type="text" id="rv-code" class="otp-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required />
+          <button type="submit">Verificar</button>
+        </form>
+        <button type="button" class="btn-secondary" id="btn-resend-register">Reenviar código</button>
+      </section>
+
+      <!-- 3. Login -->
+      <section class="view" id="view-login">
+        <h1>Iniciar sesión</h1>
+        <p class="subtitle">Después te pedimos el código enviado a tu correo.</p>
+        <form id="form-login">
+          <label for="login-email">Correo electrónico</label>
+          <input type="email" id="login-email" required autocomplete="email" />
+
+          <label for="login-password">Contraseña</label>
+          <div class="password-field">
+            <input type="password" id="login-password" required autocomplete="current-password" />
+            <button type="button" class="toggle-password" data-target="login-password" aria-label="Mostrar contraseña"></button>
+          </div>
+
+          <button type="submit">Continuar</button>
+        </form>
+        <p class="switch">¿No tienes cuenta? <a href="#" data-goto="register">Regístrate</a></p>
+      </section>
+
+      <!-- 4. Verificar login -->
+      <section class="view" id="view-login-verify">
+        <h1>Verifica tu identidad</h1>
+        <p class="subtitle">Código de 6 dígitos enviado a <strong id="lv-email">—</strong></p>
+        <p class="dev-hint">Modo desarrollo: revisa los logs de <code>docker compose</code> para ver el código.</p>
+        <form id="form-login-verify">
+          <label for="lv-code">Código de verificación</label>
+          <input type="text" id="lv-code" class="otp-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required />
+          <button type="submit">Verificar</button>
+        </form>
+        <button type="button" class="btn-secondary" id="btn-resend-login">Reenviar código</button>
+      </section>
+
+      <!-- 5. Dashboard -->
+      <section class="view" id="view-dashboard">
+        <h1>Sesión activa</h1>
+        <div class="info-box">
+          <p id="dash-message">—</p>
+        </div>
+        <p class="fine-print">
+          El cierre de sesión aquí es solo local: como el token es JWT sin
+          estado, sigue siendo válido en el servidor hasta que expire.
+        </p>
+        <button type="button" class="btn-secondary" id="btn-logout">Cerrar sesión (local)</button>
+      </section>
+
+    </main>
+
+    <!-- Inspector de JWT: el elemento distintivo de este cliente -->
+    <section class="jwt-panel" id="jwt-panel" hidden>
+      <button type="button" class="jwt-toggle" id="jwt-toggle" aria-expanded="false">
+        <span class="jwt-toggle-icon">▸</span>
+        Inspeccionar JWT <span class="jwt-toggle-type" id="jwt-type-badge"></span>
+      </button>
+      <div class="jwt-body" id="jwt-body" hidden>
+        <div class="jwt-row">
+          <span class="jwt-label">Expira en</span>
+          <span class="jwt-value" id="jwt-expiry">—</span>
+        </div>
+        <pre class="jwt-payload" id="jwt-payload">—</pre>
+        <div class="jwt-actions">
+          <button type="button" class="btn-tertiary" id="jwt-copy">Copiar token</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="footnote">auth-api · contraseña + OTP por correo · JWT RS256</p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
