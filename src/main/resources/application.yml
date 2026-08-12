@@ -1,0 +1,63 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: auth-api
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:auth_db}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USER:auth_user}
+    password: ${DB_PASSWORD:changeme}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      # "update" es cómodo para desarrollo/curso. Para producción real se
+      # recomienda una herramienta de migraciones (Flyway/Liquibase) en vez
+      # de dejar que Hibernate modifique el esquema automáticamente.
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  mail:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+app:
+  security:
+    # Llave AES-256 (32 bytes en base64) para cifrar el correo en reposo.
+    # Genera una con: openssl rand -base64 32
+    aes-key: ${APP_AES_KEY:}
+    # Llave HMAC (32 bytes en base64) para el índice de búsqueda del correo.
+    email-hmac-key: ${APP_EMAIL_HMAC_KEY:}
+    # Pepper para hashear los códigos OTP antes de guardarlos.
+    otp-pepper: ${APP_OTP_PEPPER:}
+  jwt:
+    private-key-path: ${JWT_PRIVATE_KEY_PATH:./keys/private_key.pem}
+    public-key-path: ${JWT_PUBLIC_KEY_PATH:./keys/public_key.pem}
+    pending-ttl-minutes: 10
+    access-ttl-minutes: 240
+  otp:
+    length: 6
+    ttl-minutes: 5
+    max-attempts: 5
+    resend-cooldown-seconds: 45
+  mail:
+    from: ${SMTP_FROM:${SMTP_USER:no-reply@example.com}}
+  login:
+    max-failed-attempts: 5
+    lockout-window-minutes: 15
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

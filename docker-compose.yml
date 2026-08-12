@@ -1,0 +1,48 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: "${DB_NAME:-auth_db}"
+      MYSQL_USER: "${DB_USER:-auth_user}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:?define DB_PASSWORD en tu archivo .env}"
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?define DB_ROOT_PASSWORD en tu archivo .env}"
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  auth-api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: "${DB_NAME:-auth_db}"
+      DB_USER: "${DB_USER:-auth_user}"
+      DB_PASSWORD: "${DB_PASSWORD:?define DB_PASSWORD en tu archivo .env}"
+      APP_AES_KEY: "${APP_AES_KEY:?genera una con openssl rand -base64 32}"
+      APP_EMAIL_HMAC_KEY: "${APP_EMAIL_HMAC_KEY:?genera una con openssl rand -base64 32}"
+      APP_OTP_PEPPER: "${APP_OTP_PEPPER:?define un valor secreto propio}"
+      JWT_PRIVATE_KEY_PATH: /keys/private_key.pem
+      JWT_PUBLIC_KEY_PATH: /keys/public_key.pem
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_USER: "${SMTP_USER:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      SMTP_FROM: "${SMTP_FROM:-}"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keys:/keys:ro
+
+volumes:
+  mysql_data:
